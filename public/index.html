@@ -54,9 +54,10 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
 <div id="wrap"><div id="stage">
 <canvas id="cv"></canvas>
 <div id="hud" hidden>
- <div class="side l"><div class="nm"><b id="n1">騎士</b><span>你</span></div><div class="bar hpb" id="hb1"><i class="ch" id="hc1"></i><i class="fl" id="hp1"></i></div><div class="bar pob" id="pb1"><i id="po1"></i></div><div class="bar stb" id="sb1"><i id="st1"></i></div><div class="bar mtb" id="mb1"><i id="mt1"></i></div></div>
- <div class="side r"><div class="nm"><span id="dif">普通</span><b id="n2">刺客</b></div><div class="bar hpb" id="hb2"><i class="ch" id="hc2"></i><i class="fl" id="hp2"></i></div><div class="bar pob" id="pb2"><i id="po2"></i></div><div class="bar stb" id="sb2"><i id="st2"></i></div><div class="bar mtb" id="mb2"><i id="mt2"></i></div></div>
+ <div class="side l"><div class="nm"><b id="n1">騎士</b><span>你</span><em class="rp" id="rp1"></em></div><div class="bar hpb" id="hb1"><i class="ch" id="hc1"></i><i class="fl" id="hp1"></i></div><div class="bar pob" id="pb1"><i id="po1"></i></div><div class="bar stb" id="sb1"><i id="st1"></i></div><div class="bar mtb" id="mb1"><i id="mt1"></i></div></div>
+ <div class="side r"><div class="nm"><em class="rp" id="rp2"></em><span id="dif">普通</span><b id="n2">刺客</b></div><div class="bar hpb" id="hb2"><i class="ch" id="hc2"></i><i class="fl" id="hp2"></i></div><div class="bar pob" id="pb2"><i id="po2"></i></div><div class="bar stb" id="sb2"><i id="st2"></i></div><div class="bar mtb" id="mb2"><i id="mt2"></i></div></div>
  <div id="tag">機器人訓練</div>
+ <div id="tmr"></div>
  <div id="cmb"></div>
 </div>
 </div></div>
@@ -95,6 +96,8 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
  <button class="btn" id="bFeint">虛招<small>Q</small></button>
  <button class="btn" id="bParry">格擋<small>空白鍵</small></button>
  <button id="bMenu" aria-label="暫停">Ⅱ</button>
+ <button id="bEmo" aria-label="表情" hidden>💬</button>
+ <div id="emoBar" hidden></div>
 </div>
 
 <style>
@@ -177,21 +180,31 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
  <div class="logo"><div class="lk">殺氣</div><div class="ls">格擋對戰</div></div>
  <div class="tap" id="tap">點擊畫面開始</div>
  <nav class="mm" id="mm" hidden>
-  <button class="mi" id="mTrain"><b>訓練模式</b><small>對戰機器人</small></button>
-  <button class="mi" id="mOnline"><b>連線對戰</b><small>開房間找朋友</small></button>
-  <button class="mi" id="mHow"><b>玩法說明</b></button>
-  <button class="mi" id="mSet"><b>設定</b></button>
+  <div class="mmg" id="mmMain">
+   <button class="mi" id="mSolo"><b>單人遊戲</b><small>訓練・生存・特訓 ›</small></button>
+   <button class="mi hot" id="mOnline"><b>連線對戰</b><small>配對・開房間</small></button>
+   <button class="mi" id="mBoard"><b>排行榜</b><small>積分・紀錄</small></button>
+   <button class="mi" id="mProf"><b>我的資料</b><small>戰績・暱稱</small></button>
+   <div class="mrow"><button class="mi sm" id="mHow"><b>玩法說明</b></button><button class="mi sm" id="mSet"><b>設定</b></button></div>
+  </div>
+  <div class="mmg" id="mmSolo" hidden>
+   <button class="mi" id="mTrain"><b>訓練模式</b><small>自選對手與難度</small></button>
+   <button class="mi" id="mSurv"><b>生存挑戰</b><small>一關比一關強</small></button>
+   <button class="mi" id="mTrial"><b>格擋特訓</b><small>擋越多分越高</small></button>
+   <button class="mi sm" id="mBack"><b>‹ 返回</b></button>
+  </div>
  </nav>
- <div class="ver">原型 v0.4</div>
+ <button id="chip" hidden></button>
+ <div class="ver">v0.6</div>
 </div>
 <div id="sel" class="scr" hidden>
- <header class="sh"><button class="back" id="sBack">‹ 返回</button><h2 id="selT">選擇角色</h2><span></span></header>
+ <header class="sh"><button class="back" id="sBack">‹ 返回</button><h2 id="selT">選擇角色</h2><span class="shr"><button class="back" id="sInv" hidden>🔗 邀請</button></span></header>
  <div class="arena">
   <section class="slot me"><div class="art" id="artMe"><span class="who">你</span><img id="aMe" alt=""><div class="np"><b id="nMe"></b><small id="rMe"></small></div></div><div class="row"><div class="stats" id="sMe"></div><div class="pick" id="pMe"></div></div></section>
   <div class="vs">VS</div>
   <section class="slot op"><div class="art" id="artOp"><span class="who">對手</span><img id="aOp" alt=""><div class="np"><b id="nOp"></b><small id="rOp"></small></div></div><div class="row"><div class="stats" id="sOp"></div><div class="pick" id="pOp"></div></div></section>
  </div>
- <footer class="sf"><div class="diff"><div class="seg" id="segD"></div><p id="dDesc"></p></div><button class="fight" id="start">開戰</button></footer>
+ <footer class="sf"><div class="diff"><div class="seg" id="segD"></div><div class="seg" id="segR"></div><p id="dDesc"></p><div class="emos" id="emoRow" hidden></div></div><button class="fight" id="start">開戰</button></footer>
 </div>
 
 <style>
@@ -213,6 +226,47 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
 .jn .fight{padding:10px 18px;letter-spacing:.1em;font-size:18px}
 .fight:disabled{filter:grayscale(.8);opacity:.6}
 .fight.rdy{background:linear-gradient(#7be08a,#2a9e46);box-shadow:0 4px 0 #145a26}
+.mmg{display:grid;gap:8px}.mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mi.sm{padding:7px 14px}.mi.sm b{font-size:15px}
+.mi.hot{border-left-color:#ff3e5a;background:linear-gradient(90deg,rgba(120,20,50,.9),rgba(18,10,38,.6))}
+#chip{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));border:2px solid var(--tc,#ffd23e);background:rgba(18,10,38,.75);color:#fff;border-radius:999px;padding:3px 14px 3px 6px;font-weight:800;font-size:13px;display:flex;gap:8px;align-items:center}
+#chip i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--tc,#ffd23e);color:#14091f;font-weight:900}
+.shr{width:84px;display:flex;justify-content:flex-end}.shr .back{width:auto;padding:3px 12px;font-size:13px}
+.seg+.seg{margin-top:5px}.sg:disabled{opacity:.55}.sg.on:disabled{opacity:.85}
+.emos{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.emos button,#emoBar button{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+.emos button:active,#emoBar button:active{background:#ffd23e;color:#14091f}
+#bEmo{position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(50% + 26px);margin-top:clamp(18px,4vw,30px);pointer-events:auto;width:40px;height:30px;border-radius:6px;border:2px solid #fff;background:rgba(43,33,64,.55);color:#fff}
+#emoBar{position:fixed;top:calc(48px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin-top:clamp(18px,4vw,30px);pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:92vw;background:rgba(18,10,38,.8);padding:6px;border-radius:12px}
+@media (orientation:portrait){#bEmo{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:72px;margin:0}#emoBar{top:auto;bottom:calc(52px + env(safe-area-inset-bottom));margin:0}}
+.rp{font-style:normal;margin:0 6px;display:inline-flex;gap:3px;vertical-align:middle}
+.rp i{display:inline-block;width:.62em;height:.62em;border-radius:50%;border:2px solid #2b2140;background:#5a4b7a}
+.rp i.on{background:#ffd23e;box-shadow:0 0 6px #ffd23e}
+#tmr{position:absolute;top:16%;left:50%;transform:translateX(-50%);font-weight:900;font-size:clamp(18px,3.6vw,30px);color:#fff;text-shadow:0 2px 0 #2b2140,2px 0 0 #2b2140,-2px 0 0 #2b2140,0 -2px 0 #2b2140;display:none}
+#tmr.on{display:block}#tmr.low{color:#ff5a6e;animation:lw .5s steps(2) infinite}
+.fight.alt{background:linear-gradient(#6f9cff,#2a4fb8);box-shadow:0 4px 0 #101d55,0 0 18px rgba(111,156,255,.4)}
+.fight.wait{background:linear-gradient(#8a7fa8,#4b4370);box-shadow:0 4px 0 #2b2140;animation:bl 1.2s ease-in-out infinite}
+.fc.wide2{width:min(560px,94vw);max-height:calc(100dvh - 24px);overflow:auto}
+.tabs{margin-top:4px}
+.blist,.mlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.blist li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 5.5em;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:800}
+.blist .rk{text-align:center;font-weight:900;color:#a99cc8}.blist .nm2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blist .tb,.tierb{font-size:11px;padding:1px 8px;border-radius:999px;color:#14091f;font-weight:900;text-align:center}
+.blist .vl{text-align:right;color:#ffd23e}
+.blist li.top1{background:linear-gradient(90deg,rgba(255,210,62,.35),rgba(255,255,255,.06))}.blist li.top1 .rk{color:#ffd23e}
+.blist li.top2{background:linear-gradient(90deg,rgba(207,216,230,.3),rgba(255,255,255,.06))}.blist li.top2 .rk{color:#e6ecf5}
+.blist li.top3{background:linear-gradient(90deg,rgba(200,134,90,.35),rgba(255,255,255,.06))}.blist li.top3 .rk{color:#f0a878}
+.blist li.me{outline:2px solid #ff3e5a}
+.muted{color:#a99cc8;text-align:center;font-weight:700;padding:10px!important;display:block!important;background:none!important}
+.pcard{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.06)}
+.tierb{font-size:15px;padding:10px 12px;border-radius:12px;min-width:3.6em}
+.pinfo{flex:1;display:grid}.pinfo b{font-size:20px}.pinfo small{color:#d8d0ee;font-weight:700}
+.pst div{background:rgba(255,255,255,.07);color:#d8d0ee}.pst b{color:#fff}
+.h3{margin:6px 0 0;font-size:14px;letter-spacing:.15em;color:#d8d0ee}
+.mlist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;font-weight:700}
+.mlist .res{font-weight:900;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:6px}
+.mlist li.w .res{background:#ffd23e;color:#14091f}.mlist li.l .res{background:#5a4b7a;color:#fff}
+.mlist .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlist .dl{color:#ffd23e}.mlist li.l .dl{color:#ff8fa0}.mlist .dt{color:#a99cc8;font-size:11px;grid-column:2/-1}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:40;background:#14091f;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:6px 18px;font-weight:800;font-size:14px;transition:transform .25s;pointer-events:none;max-width:92vw;text-align:center}
 #toast.on{transform:translate(-50%,0)}
 .art.empty img,.art.empty .np{display:none}
@@ -237,11 +291,25 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
 <div id="lobby" class="scr form" hidden><div class="fc">
  <button class="back" id="lBack">‹ 返回</button>
  <h2 id="lHi">你好</h2><p class="sub" id="lRec"></p>
- <button class="fight wide" id="lCreate">建立房間</button>
+ <button class="fight wide" id="lQuick">⚡ 快速配對</button>
+ <button class="fight wide alt" id="lCreate">建立房間</button>
  <div class="or">或輸入朋友的房號</div>
  <div class="jn"><input id="lCode" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off"><button class="fight" id="lJoin">加入</button></div>
  <p class="msg" id="lMsg"></p>
  <button class="link" id="lOut">登出</button>
+</div></div>
+<div id="board" class="scr form" hidden><div class="fc wide2">
+ <button class="back" id="bBack">‹ 返回</button><h2>排行榜</h2>
+ <div class="seg tabs" id="bTabs"></div>
+ <ol class="blist" id="bList"></ol>
+ <p class="msg ok" id="bMe"></p>
+</div></div>
+<div id="prof" class="scr form" hidden><div class="fc wide2">
+ <button class="back" id="pBack">‹ 返回</button><h2>我的資料</h2>
+ <div class="pcard"><div class="tierb" id="pTier"></div><div class="pinfo"><b id="pNick"></b><small id="pRate"></small></div><button class="link" id="pRen">改暱稱</button></div>
+ <div class="sts pst" id="pStats"></div>
+ <h3 class="h3">最近的連線對戰</h3><ol class="mlist" id="pMatches"></ol>
+ <button class="link" id="pOut">登出</button>
 </div></div>
 <div id="toast"></div>
 <div id="set" class="ov" hidden><div class="pn"><h2>設定</h2><div class="opts" data-opts></div><button class="big" id="setX" style="width:100%">完成</button></div></div>
@@ -257,7 +325,7 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
 </style>
 <div id="how" class="ov" hidden>
  <div class="pn">
-  <h2>玩法與設計 v0.4</h2>
+  <h2>玩法與設計 v0.6</h2>
   <p><b>核心：</b>對手每次出手前都有一段「蓄力」，這段期間只有你看得到他身上的<b>殺氣</b>：身體光暈、腳下往內縮的光圈，以及頭上的「殺」字。殺氣出現的這段時間就是你的反應時間，<b>格擋鍵只會在這時候出現</b>。在出手前按下格擋，就能完全抵銷這一擊的傷害。</p>
   <h3>格擋的時機</h3>
   <ul>
@@ -293,6 +361,19 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
   <p><b>手機：</b>左半邊螢幕拖曳是移動，右邊是按鍵，格擋鍵只在可以格擋時從中間偏右下方出現。<br><b>鍵盤：</b>WASD 移動，J 攻擊，K 技能，L 大招，Shift 閃避，空白鍵格擋，Q 虛招，Esc 或 P 暫停。<br>攻擊、技能、大招和閃避都有約 0.15 秒的<b>預輸入</b>：在硬直快結束前先按，動作一結束就會立刻接上。</p>
   <h3>視角</h3>
   <p>鏡頭在自己角色的肩膀後方，自動鎖定對手。連線時雙方看到的畫面不一樣，每個人都只看得到對手的殺氣，看不到自己的。</p>
+  <h3>遊戲模式</h3>
+  <ul>
+   <li><b>訓練模式</b>：自選對手、難度和局數（一局／三戰兩勝／五戰三勝）。</li>
+   <li><b>生存挑戰</b>：對手一關比一關強，第 9 關之後連大師都會越來越兇。生命會帶到下一關，每關回復 30%。最佳紀錄會上排行榜。</li>
+   <li><b>格擋特訓</b>：對手只會一直出招，擋下 1 分、完美格擋 2 分，被打中 3 次結束。分數越高，對手出手越快，還會開始用虛招。</li>
+   <li><b>連線對戰</b>：快速配對（積分賽，三戰兩勝、每局 99 秒），或建立房間讓朋友用房號、邀請連結加入。房主可以設定局數和每局時限。時間到時，剩餘生命比例高的一方拿下這局。</li>
+  </ul>
+  <h3>積分與段位</h3>
+  <p>每場連線對戰都會依雙方積分計算 Elo 分數，贏強者加得多、輸弱者扣得多。段位：青銅（900 以下）、白銀、黃金（1050）、白金（1200）、鑽石（1350）、宗師（1500 以上）。</p>
+  <h3>表情</h3>
+  <p>房間裡和連線對戰中都可以送表情（對戰中按 💬，鍵盤 1～8）。</p>
+  <h3>v0.6 更新</h3>
+  <ul><li>新增生存挑戰、格擋特訓、多回合制與每局時限、快速配對、房間規則設定、邀請連結、表情、排行榜（積分／勝場／生存／特訓）、個人資料與最近對戰、改暱稱、Elo 積分與段位。</li></ul>
   <h3>v0.4 更新</h3>
   <ul><li>全新進入畫面：標題 → 主選單 → 角色選擇（左右對峙、VS、能力條、難度切換）。</li><li>刺客大招換上全身立繪，遊戲中的配色也改成和立繪一致。</li></ul>
   <h3>v0.3 更新</h3>
@@ -546,7 +627,7 @@ function bgmStop(){if(!AC||!BGM.iv)return;bgmGain(0,.6);const iv=BGM.iv;BGM.iv=0
 function vib(p){if(!OPT.shake||!navigator.vibrate)return;try{navigator.vibrate(p)}catch(e){}}
 
 /* ---------- game state (visual side; all combat rules live in sim.js) ---------- */
-const G={mode:'menu',time:0,parts:[],amb:[],texts:[],fx:[],ghosts:[],shake:0,cutin:null,over:0,intro:0,paused:false,zk:0,fl:0,flc:'#fff',staW:0,p1:null,p2:null,stats:null,cmb:{n:0,t:0},online:false};
+const G={bubbles:[],banner:null,pending:null,solo:null,mode:'menu',time:0,parts:[],amb:[],texts:[],fx:[],ghosts:[],shake:0,cutin:null,over:0,intro:0,paused:false,zk:0,fl:0,flc:'#fff',staW:0,p1:null,p2:null,stats:null,cmb:{n:0,t:0},online:false};
 let WD=null,ME=0;
 function text(f,txt,col,big){G.texts.push({x:f.x,y:f.y+2.1,z:f.z,txt,col,big,life:big?1.1:.8,max:big?1.1:.8})}
 function pp(p){if(G.parts.length<520)G.parts.push(p)}
@@ -569,17 +650,20 @@ function onEv(t,d){const mine=!!d&&(d.to==null||d.to===ME);switch(t){
  case'shake':G.shake=Math.max(G.shake,d.v);break;
  case'flash':if(mine){G.fl=Math.max(G.fl,d.a);G.flc=d.c;if(d.zk)G.zk=Math.max(G.zk,d.zk)}break;
  case'vib':if(mine)vib(d.p);break;
- case'hurt':WD.f[d.i].chipT=.5;if(d.i===ME){G.cmb.n=0;G.cmb.t=0}break;
+ case'hurt':WD.f[d.i].chipT=.5;if(d.i===ME){G.cmb.n=0;G.cmb.t=0}if(G.solo==='trial')trialHurt(d.i);break;
+ case'stat':if(G.solo==='trial'&&d.i===0&&(d.k==='parry'||d.k==='perfect')){TRIAL.score++;if(d.k==='perfect')TRIAL.perfect++;trialTag()}break;
+ case'round':G.fresh=true;for(const f of WD.f){f.chip=f.C.hp;f.chipT=0}G.cmb.n=0;sfx('ready');bgmGain(OPT.bgm?.5:0,.6);break;
+ case'timeup':G.shake=Math.max(G.shake,5);bgmGain(.15,.3);break;
  case'combo':if(d.i===ME){G.cmb.n=d.n;G.cmb.t=1.4}break;
  case'stawarn':if(d.to===ME)G.staW=.45;break;
  case'gong':sfx('gong');G.shake=Math.max(G.shake,4);break;
  case'ko':bgmGain(.12,.4);break;
- case'end':if(!G.online)showResult();break}}
+ case'end':if(!G.online){if(G.solo==='survival')survEnd(d.winner===0);else if(G.solo!=='trial')showResult()}break}}
 
 /* ---------- input (with ~0.15s pre-input buffer) ---------- */
 const K={},pend=[],BUFT={atk:.2,skill:.15,ult:.15,dodge:.15};let ib={};
 const KM={KeyJ:'atk',KeyK:'skill',KeyL:'ult',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'parry',KeyQ:'feint'};
-addEventListener('keydown',e=>{if(G.mode!=='fight')return;if(e.code==='Escape'||e.code==='KeyP'){togglePause();e.preventDefault();return}if(G.paused)return;K[e.code]=true;const a=KM[e.code];if(a){e.preventDefault();if(!e.repeat)pend.push(a)}});
+addEventListener('keydown',e=>{if(G.mode!=='fight')return;if(e.code==='Escape'||e.code==='KeyP'){togglePause();e.preventDefault();return}if(G.online&&/^Digit[1-8]$/.test(e.code)){sendEmo(+e.code.slice(5)-1);return}if(G.paused)return;K[e.code]=true;const a=KM[e.code];if(a){e.preventDefault();if(!e.repeat)pend.push(a)}});
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 const joy={on:false,id:null,x:0,y:0,cx:0,cy:0},jb=$('jb'),jk=$('jk');
@@ -591,6 +675,7 @@ for(const[id,k]of[['bAtk','atk'],['bSkill','skill'],['bUlt','ult'],['bDodge','do
  b.addEventListener('pointerdown',e=>{pend.push(k);b.classList.add('dn');e.preventDefault()});
  const up=()=>b.classList.remove('dn');b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)}
 $('bMenu').addEventListener('click',()=>pauseGame());
+$('bEmo').addEventListener('click',()=>{$('emoBar').hidden=!$('emoBar').hidden});
 function readInput(f){let mx=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),mz=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0);
  if(joy.on){mx=joy.x;mz=-joy.y}
  if(G.online){netInput(f,mx,mz);return}
@@ -717,14 +802,21 @@ function render(dt){camUpd(dt);F=BF*(1+G.zk);HZ=H/2-F*TP;ctx.imageSmoothingEnabl
   ctx.fillStyle=p.col;ctx.fillRect(Math.round(c[0]-s/2),Math.round(c[1]-s/2),Math.ceil(s),Math.ceil(s))}
  for(const p of G.amb){const c=proj(p.x,p.y,p.z);if(!c||c[2]>30)continue;const s=Math.max(1,.05*F/c[2]);ctx.globalAlpha=.9;ctx.fillStyle=p.col;ctx.fillRect(Math.round(c[0]),Math.round(c[1]),Math.ceil(s*1.4),Math.ceil(s))}
  ctx.globalAlpha=1;
+ for(const b of G.bubbles){const f=WD&&WD.f[b.i];if(!f)continue;const c=proj(f.x,f.y+2.75,f.z);if(!c)continue;ctx.font=`800 13px ${FONT}`;const tw=ctx.measureText(b.txt).width+16,a=Math.min(1,b.life*3);ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.strokeStyle='#2b2140';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(c[0]-tw/2,c[1]-22,tw,20,8);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(c[0]-5,c[1]-2);ctx.lineTo(c[0],c[1]+5);ctx.lineTo(c[0]+5,c[1]-2);ctx.fill();ctx.fillStyle='#2b2140';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.txt,c[0],c[1]-12);ctx.globalAlpha=1}
  ctx.textAlign='center';ctx.textBaseline='alphabetic';for(const t of G.texts){const age=t.max-t.life,c=proj(t.x,t.y+ease(age/t.max)*.7,t.z);if(!c)continue;const pop=1+.7*Math.max(0,1-age/.12);ctx.globalAlpha=clamp(t.life/t.max*2.2,0,1);outlineText(t.txt,c[0],c[1],Math.round((t.big?22:15)*pop),t.col)}ctx.globalAlpha=1;
  /* screen-space overlays */
  const ai=G.p2&&aura(G.p2);if(ai){const v=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,H*.95);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,ai.h.unparry?'rgba(255,45,61,.38)':`rgba(255,240,160,${.12+.14*ai.pr})`);ctx.fillStyle=v;ctx.fillRect(-14,-14,W+28,H+28)}
  if(G.mode==='fight'&&G.p1&&G.p1.hp>0&&G.p1.hp/G.p1.C.hp<.25){const v=ctx.createRadialGradient(W/2,H/2,H*.5,W/2,H/2,H);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(220,30,50,${.2+.12*Math.sin(G.time*6)})`);ctx.fillStyle=v;ctx.fillRect(-14,-14,W+28,H+28)}
  ctx.restore();
  if(G.fl>0){ctx.globalAlpha=Math.min(1,G.fl);ctx.fillStyle=G.flc;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
- if(G.mode==='fight'&&G.intro>0){const t=1.8-G.intro;if(t<1)banner('準備',  '#ffffff',t,'看到「殺」字和光圈時按格擋');else banner('開戰！','#ffd23e',t-1)}
- if((G.mode==='fight'||G.mode==='over')&&G.p1&&(G.p1.state==='ko'||G.p2.state==='ko')){const k=G.mode==='over'?1:1-G.over/1.7;banner(G.p2.state==='ko'?'KO!':'敗北','#ff5a5a',k)}
+ if(G.mode==='fight'&&G.intro>0&&WD){const t=1.8-G.intro,last=WD.bestOf>1&&WD.wins[0]===WD.need-1&&WD.wins[1]===WD.need-1;
+  const head=WD.bestOf>1?(last?'決勝回合':`第 ${WD.round} 回合`):G.solo==='survival'?`第 ${SURV.stage} 關`:G.solo==='trial'?'格擋特訓':'準備';
+  const hint=G.solo==='trial'?'擋越多分越高，被打中 3 次就結束':WD.round===1&&!G.online?'看到「殺」字和光圈時按格擋':WD.bestOf>1?`${WD.wins[ME]} : ${WD.wins[1-ME]}`:'';
+  if(t<1)banner(head,last?'#ff5a6e':'#ffffff',t,hint);else banner('開戰！','#ffd23e',t-1)}
+ if(G.banner){const b=G.banner;banner(b.txt,b.col,Math.min(1,b.t/.25),b.sub)}
+ else if((G.mode==='fight'||G.mode==='over')&&WD&&G.p1&&G.solo!=='trial'&&(G.p1.state==='ko'||G.p2.state==='ko'||WD.timeup)){const k=G.mode==='over'?1:1-G.over/1.7,w=WD.winner,mine=w===ME,multi=WD.bestOf>1,fin=w<0||G.mode==='over'||WD.wins[w]+1>=WD.need;
+  const head=WD.timeup?'時間到':G.p2.state==='ko'?'KO!':'倒下了…',sub=w<0?'':!fin&&multi?`${mine?'拿下這一局':'輸掉這一局'}　${WD.wins[ME]+(mine?1:0)} : ${WD.wins[1-ME]+(mine?0:1)}`:(mine?'勝利！':'敗北');
+  banner(head,WD.timeup?'#ffd23e':'#ff5a5a',k,sub)}
  if(G.cutin)drawCutin()}
 
 /* ---------- loop ---------- */
@@ -756,13 +848,20 @@ function hud(rdt){const{p1,p2}=G;if(!p1||G.mode!=='fight')return;
  sc(q$('bFeint'),'show',p1.state==='atk'&&p1.act&&p1.act.phase==='wind'&&p1.act.def.kind!=='u'&&p1.cd.feint<=0);
  const ai=aura(p2);sc(q$('bDodge'),'hint',ai&&ai.h.unparry);
  sp(q$('bSkill'),'--cd',(p1.cd.skill/p1.C.s.cd).toFixed(3));sp(q$('bAtk'),'--cd',(p1.cd.atk/p1.C.atkCD).toFixed(3));sp(q$('bUlt'),'--m',(p1.meter/100).toFixed(3));sc(q$('bUlt'),'rdy',p1.meter>=100);
- const cm=q$('cmb');sc(cm,'on',G.cmb.n>=2);if(G.cmb.n>=2&&cm._n!==G.cmb.n){cm._n=G.cmb.n;cm.innerHTML=`${G.cmb.n}<small>連擊</small>`;cm.classList.remove('pop');void cm.offsetWidth;cm.classList.add('pop')}else if(G.cmb.n<2)cm._n=0}
+ const cm=q$('cmb');sc(cm,'on',G.cmb.n>=2);if(G.cmb.n>=2&&cm._n!==G.cmb.n){cm._n=G.cmb.n;cm.innerHTML=`${G.cmb.n}<small>連擊</small>`;cm.classList.remove('pop');void cm.offsetWidth;cm.classList.add('pop')}else if(G.cmb.n<2)cm._n=0;hud2()}
+function hud2(){if(!WD)return;const tm=q$('tmr'),showT=WD.timeLimit>0&&G.solo!=='trial';sc(tm,'on',showT);
+ if(showT){const v=String(Math.ceil(WD.timeLeft));if(tm._v!==v){tm._v=v;tm.textContent=v}sc(tm,'low',WD.timeLeft<=10&&WD.timeLeft>0)}
+ for(const[n,i]of[[1,ME],[2,1-ME]]){const el=q$('rp'+n),key=WD.need+'|'+WD.wins[i];if(el._k!==key){el._k=key;el.innerHTML=WD.need>1?Array.from({length:WD.need},(_,k)=>`<i class="${k<WD.wins[i]?'on':''}"></i>`).join(''):''}}
+ if(G.online){const t=q$('tag'),now=performance.now();if(!t._t||now-t._t>1000){t._t=now;t.textContent=`連線對戰 · 延遲 ${Math.round(NET.L*2000)}ms`}}}
 let last=performance.now();
 function frame(now){const rdt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
  if(!G.paused){G.time+=rdt;
   if(G.mode==='fight'){if(G.online)netFrame(rdt);else{const n=Math.max(1,Math.ceil(rdt/STEP-1e-6)),dt=rdt/n;for(let i=0;i<n&&G.mode==='fight';i++)tick(dt)}}
   else if(G.p1&&G.mode==='menu'){G.p1.face=Math.atan2(G.p2.x-G.p1.x,G.p2.z-G.p1.z);G.p2.face=G.p1.face+Math.PI}
   ambient(rdt);
+  if(G.banner){G.banner.t+=rdt;if(G.banner.t>=G.banner.dur)G.banner=null}
+  if(G.pending){G.pending.t-=rdt;if(G.pending.t<=0){const fn=G.pending.fn;G.pending=null;fn()}}
+  if(G.bubbles.length){for(const b of G.bubbles)b.life-=rdt;G.bubbles=G.bubbles.filter(b=>b.life>0)}
   G.shake*=Math.exp(-rdt*13);G.fl=Math.max(0,G.fl-rdt*2.6);
   const zt=G.mode!=='menu'&&G.over>0?.09:0;G.zk+=(zt-G.zk)*(1-Math.exp(-rdt*(zt>G.zk?4:6)))}
  render(rdt);hud(rdt);requestAnimationFrame(frame)}
@@ -771,19 +870,59 @@ function frame(now){const rdt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
 function setup(mode){for(const g of G.ghosts)GPOOL.push(g.c);
  WD=SIM.newWorld(onEv);SIM.setupDuel(WD,sel.me,sel.op);ME=0;const[p1,p2]=WD.f;decorate(p1,true);decorate(p2,false);
  p1.ctrl=SIM.inputCtrl;p2.ctrl=SIM.botCtrl(SIM.mkBot(sel.dif));
- Object.assign(G,{p1,p2,parts:[],texts:[],fx:[],ghosts:[],shake:0,cutin:null,over:0,intro:0,paused:false,zk:0,fl:0,staW:0,mode,cmb:{n:0,t:0},stats:WD.stats[0],online:false,t0:performance.now()});
+ Object.assign(G,{p1,p2,parts:[],texts:[],fx:[],ghosts:[],bubbles:[],banner:null,pending:null,solo:null,shake:0,cutin:null,over:0,intro:0,paused:false,zk:0,fl:0,staW:0,mode,cmb:{n:0,t:0},stats:WD.stats[0],online:false,t0:performance.now()});
  pend.length=0}
-function startFight(){document.body.classList.remove('inmenu');const a=ac();if(a&&a.state==='suspended')a.resume();setup('fight');WD.intro=1.8;syncG();sfx('ready');
- for(const id of['title','sel','how','set','res','pause','auth','nickS','lobby'])$(id).hidden=true;$('hud').hidden=false;$('ctl').classList.remove('off');
- $('n1').textContent=CH[sel.me].name;$('n2').textContent=CH[sel.op].name;$('dif').textContent=DIFF[sel.dif].name;$('tag').textContent='機器人訓練 · '+DIFF[sel.dif].name;$('again').textContent='再來一局';$('toM').textContent='回主選單';$('skN').textContent=CH[sel.me].s.name;
- bgmStart();try{localStorage.setItem('saqi-sel',JSON.stringify(sel))}catch(e){}}
+const HIDE_ALL=['title','sel','how','set','res','pause','auth','nickS','lobby','board','prof'];
+function beginLocal(me,op,dif,opt,carry){document.body.classList.remove('inmenu');const a=ac();if(a&&a.state==='suspended')a.resume();
+ for(const g of G.ghosts)GPOOL.push(g.c);
+ WD=SIM.newWorld(onEv,opt);SIM.setupDuel(WD,me,op);ME=0;const[p1,p2]=WD.f;decorate(p1,true);decorate(p2,false);
+ p1.ctrl=SIM.inputCtrl;p2.ctrl=SIM.botCtrl(SIM.mkBot(dif));
+ if(carry){p1.hp=Math.round(carry.hp);p1.meter=carry.meter;p1.chip=p1.hp}
+ Object.assign(G,{p1,p2,parts:[],texts:[],fx:[],ghosts:[],bubbles:[],banner:null,pending:null,solo:null,shake:0,cutin:null,over:0,intro:1.8,paused:false,zk:0,fl:0,staW:0,mode:'fight',cmb:{n:0,t:0},stats:WD.stats[0],online:false,t0:performance.now()});
+ WD.intro=1.8;syncG();sfx('ready');pend.length=0;
+ for(const id of HIDE_ALL)$(id).hidden=true;$('hud').hidden=false;$('ctl').classList.remove('off');$('bEmo').hidden=true;$('emoBar').hidden=true;
+ $('n1').textContent=CH[me].name;$('n2').textContent=CH[op].name;$('dif').textContent=DIFF[dif].name;$('skN').textContent=CH[me].s.name;
+ $('again').textContent='再來一局';$('toM').textContent='回主選單';bgmStart()}
+function startFight(){try{localStorage.setItem('saqi-sel',JSON.stringify(sel))}catch(e){}
+ if(SELMODE==='survival')return startSurvival();if(SELMODE==='trial')return startTrial();
+ beginLocal(sel.me,sel.op,sel.dif,{bestOf:sel.bo||1},null);$('tag').textContent='機器人訓練 · '+DIFF[sel.dif].name}
+/* ----- 生存挑戰 ----- */
+const SURV={stage:1,carry:null};
+const survDif=n=>n<=2?'basic':n<=4?'normal':n<=7?'hard':'master';
+function startSurvival(){SURV.stage=1;SURV.carry=null;survStage()}
+function survStage(){const n=SURV.stage,keys=Object.keys(CH),op=keys[Math.floor(Math.random()*keys.length)],dif=survDif(n);
+ beginLocal(sel.me,op,dif,{bestOf:1},SURV.carry);G.solo='survival';
+ if(n>=9){const B=SIM.mkBot('master');B.D=Object.assign({},B.D,{think:Math.max(.2,.4-(n-8)*.03),aggr:Math.min(.95,.75+(n-8)*.03),feint:Math.min(.45,.28+(n-8)*.02)});G.p2.ctrl=SIM.botCtrl(B)}
+ $('tag').textContent=`生存挑戰 · 第 ${n} 關`}
+function survEnd(win){
+ if(win){const p1=G.p1;SURV.carry={hp:Math.min(p1.C.hp,p1.hp+p1.C.hp*.3),meter:p1.meter};SURV.stage++;
+  G.banner={txt:`第 ${SURV.stage-1} 關 突破！`,sub:'生命回復 30%',col:'#7be08a',t:0,dur:1.7};G.pending={t:1.7,fn:survStage};sfx('perfect');return}
+ const n=SURV.stage-1,rec=submitBest('best_survival',n);
+ showResult({title:'挑戰結束',sub:`生存挑戰：突破 ${n} 關`,grade:n>=10?'S':n>=6?'A':n>=3?'B':'',tip:rec?`🎉 新紀錄！最佳 ${n} 關`:(n<3?'小提示：生命會帶到下一關，閃避和完美格擋比硬拚划算。':`你的最佳紀錄：${bestOf('best_survival')} 關`)})}
+/* ----- 格擋特訓 ----- */
+const TRIAL={score:0,perfect:0,miss:0,next:1.6};
+function startTrial(){Object.assign(TRIAL,{score:0,perfect:0,miss:0,next:1.6});beginLocal(sel.me,sel.op,'basic',{bestOf:1},null);G.solo='trial';G.p2.ctrl=trialCtrl;trialTag()}
+function trialTag(){$('tag').textContent=`格擋特訓 · ${TRIAL.score} 分 · 失誤 ${TRIAL.miss}/3`}
+function trialCtrl(f,dt){const o=f.opp,inp=f.input;inp.mx=0;inp.mz=0;f.meter=0;f.sta=f.C.sta;if(f.state!=='idle')return;
+ const d=SIM.dist(f,o),rng=f.C.n[0].range;inp.mz=d>rng*.85?1:d<1.2?-1:0;inp.mx=.35*Math.sin(WD.simT*.8);
+ TRIAL.next-=dt;if(TRIAL.next>0||d>rng+.2)return;
+ const lv=TRIAL.score;TRIAL.next=Math.max(.42,1.5-lv*.03)*rnd(.75,1.25);
+ const ok=(f.cd.skill<=0&&Math.random()<.18)?SIM.startAttack(f,'s'):SIM.startAttack(f,'n');
+ if(ok&&lv>=12&&f.act&&f.act.def.kind!=='u'&&Math.random()<Math.min(.35,(lv-10)*.02))f.act.feintAt=SIM.cur(f).wind*rnd(.4,.75)}
+function trialHurt(i){const f=WD.f[i];f.hp=f.C.hp;f.chip=f.hp;if(i!==0)return;TRIAL.miss++;f.post=0;trialTag();
+ if(TRIAL.miss>=3){const n=TRIAL.score,rec=submitBest('best_trial',n);
+  G.pending={t:.6,fn:()=>showResult({title:'特訓結束',sub:`格擋特訓：${n} 分（完美格擋 ${TRIAL.perfect} 次）`,grade:n>=40?'S':n>=25?'A':n>=12?'B':'',tip:rec?`🎉 新紀錄！最佳 ${n} 分`:`你的最佳紀錄：${bestOf('best_trial')} 分`})};G.mode='trialEnd'}}
+function bestOf(col){let v=0;try{v=+localStorage.getItem('saqi-'+col)||0}catch(e){}return Math.max(v,PROFILE&&PROFILE[col]||0)}
+function submitBest(col,v){const old=bestOf(col);if(v<=old)return false;try{localStorage.setItem('saqi-'+col,String(v))}catch(e){}
+ if(SB&&SESSION&&PROFILE){PROFILE[col]=v;SB.from('profiles').update({[col]:v}).eq('id',SESSION.user.id).then(({error})=>{if(error)console.warn(error)})}return true}
 function toMenu(){setup('menu');showTitle(true);$('res').hidden=true;$('pause').hidden=true;$('hud').hidden=true;$('ctl').classList.add('off');pend.length=0;joy.on=false;$('jb').style.display='none';bgmStop()}
 function pauseGame(){if(G.mode!=='fight'||G.over>0)return;if(G.online){$('pause').hidden=false;$('restart').hidden=true;$('quit').textContent='投降並離開';return}if(G.paused)return;$('restart').hidden=false;$('quit').textContent='回主選單';G.paused=true;$('pause').hidden=false;$('ctl').classList.add('off');joy.on=false;$('jb').style.display='none';for(const k in K)K[k]=false;bgmGain(OPT.bgm?.12:0,.25)}
 function resumeGame(){if(G.online){$('pause').hidden=true;return}if(!G.paused)return;G.paused=false;$('pause').hidden=true;$('ctl').classList.remove('off');pend.length=0;ib={};last=performance.now();if(OPT.bgm){bgmStart()}}
 function togglePause(){if(G.online){$('pause').hidden?pauseGame():resumeGame();return}G.paused?resumeGame():pauseGame()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!G.online)pauseGame()});
 function fillStats(s){const box=$('rs');box.innerHTML='';for(const[l,v]of[['格擋',s.parry],['完美格擋',s.perfect],['虛招騙到',s.feint],['閃避',s.dodge],['最大連擊',s.maxc],['承受傷害',s.taken]]){const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(b,l);box.appendChild(d)}}
-function showResult(){const win=G.p1.hp>0,s=G.stats,sec=Math.round((performance.now()-G.t0)/1000),hr=G.p1.hp/G.p1.C.hp;G.mode='over';$('ctl').classList.add('off');bgmStop();
+function showResult(o){if(o){G.mode='over';$('ctl').classList.add('off');$('pause').hidden=true;bgmStop();$('rg').textContent=o.grade||'';$('rt').textContent=o.title;$('rt').style.color='#e7a21f';$('rsub').textContent=o.sub;fillStats(G.stats);$('rtip').textContent=o.tip||'';$('again').textContent='再挑戰一次';$('toM').textContent='回主選單';$('res').hidden=false;return}
+const win=G.p1.hp>0,s=G.stats,sec=Math.round((performance.now()-G.t0)/1000),hr=G.p1.hp/G.p1.C.hp;G.mode='over';$('ctl').classList.add('off');bgmStop();
  $('rg').textContent=win?(hr>=.6?'S':hr>=.3?'A':'B'):'';
  $('rt').textContent=win?'勝利！':'敗北';$('rt').style.color=win?'#e7a21f':'#5a4790';
  $('rsub').textContent=`對手：${DIFF[sel.dif].name}${CH[sel.op].name}｜${sec} 秒${win?`｜剩餘生命 ${Math.round(hr*100)}%`:''}`;
@@ -792,20 +931,30 @@ function showResult(){const win=G.p1.hp>0,s=G.stats,sec=Math.round((performance.
  else if(sel.dif==='master'&&s.feint===0&&!win)tip='小提示：大師一定會格擋，蓄力時按 Q（虛招）可以騙它，讓它僵直 0.7 秒。';
  else if(s.perfect<s.parry/3)tip='小提示：等光圈縮到內圈、變成白色（格擋鍵外圈也會縮進來）再按，就是完美格擋。';
  else if(!win)tip='小提示：一直格擋會讓架勢變滿，記得用閃避拉開距離讓架勢回復。';
- $('rtip').textContent=tip;$('res').hidden=false}
+ $('rtip').textContent=tip;$('again').textContent='再來一局';$('res').hidden=false}
 $('start').addEventListener('click',()=>{if(SELMODE==='room')netReady();else startFight()});$('again').addEventListener('click',()=>{if(G.online)netRematch();else startFight()});$('toM').addEventListener('click',()=>{if(G.online)netLeaveFight();else toMenu()});
 $('resume').addEventListener('click',resumeGame);$('restart').addEventListener('click',startFight);$('quit').addEventListener('click',()=>{if(G.online)netLeaveFight();else toMenu()});
 /* title → main menu → character select */
-function showTitle(open){document.body.classList.add('inmenu');for(const id of['sel','auth','nickS','lobby'])$(id).hidden=true;const t=$('title');t.hidden=false;t.classList.toggle('open',!!open);$('mm').hidden=!open;$('tap').hidden=!!open}
-function openTitle(){if($('title').classList.contains('open'))return;const a=ac();if(a&&a.state==='suspended')a.resume();sfx('ready');showTitle(true)}
-function showSel(){for(const id of['title','auth','nickS','lobby'])$(id).hidden=true;buildMenu();$('sel').hidden=false}
+function showTitle(open){document.body.classList.add('inmenu');for(const id of['sel','auth','nickS','lobby','board','prof'])$(id).hidden=true;$('mmMain').hidden=false;$('mmSolo').hidden=true;refreshChip();const t=$('title');t.hidden=false;t.classList.toggle('open',!!open);$('mm').hidden=!open;$('tap').hidden=!!open}
+function openTitle(){if($('title').classList.contains('open'))return;const a=ac();if(a&&a.state==='suspended')a.resume();sfx('ready');showTitle(true);if(PENDING_ROOM){toast(`受邀加入房間 ${PENDING_ROOM}`);goOnline()}}
+function showSel(){for(const id of['title','auth','nickS','lobby','board','prof'])$(id).hidden=true;buildMenu();$('sel').hidden=false}
 $('title').addEventListener('click',openTitle);
+$('mSolo').addEventListener('click',e=>{e.stopPropagation();sfx('tap');$('mmMain').hidden=true;$('mmSolo').hidden=false});
+$('mBack').addEventListener('click',e=>{e.stopPropagation();sfx('tap');$('mmMain').hidden=false;$('mmSolo').hidden=true});
 $('mTrain').addEventListener('click',e=>{e.stopPropagation();sfx('tap');SELMODE='train';showSel()});
+$('mSurv').addEventListener('click',e=>{e.stopPropagation();sfx('tap');SELMODE='survival';showSel()});
+$('mTrial').addEventListener('click',e=>{e.stopPropagation();sfx('tap');SELMODE='trial';showSel()});
+$('mBoard').addEventListener('click',e=>{e.stopPropagation();sfx('tap');showBoard()});
+$('mProf').addEventListener('click',e=>{e.stopPropagation();sfx('tap');goProfile()});
+$('chip').addEventListener('click',e=>{e.stopPropagation();sfx('tap');goProfile()});
 $('mOnline').addEventListener('click',e=>{e.stopPropagation();sfx('tap');goOnline()});
 $('mHow').addEventListener('click',e=>{e.stopPropagation();sfx('tap');$('how').hidden=false;$('how').scrollTop=0});
 $('mSet').addEventListener('click',e=>{e.stopPropagation();sfx('tap');$('set').hidden=false});
 $('setX').addEventListener('click',()=>{$('set').hidden=true});
-$('sBack').addEventListener('click',()=>{sfx('tap');if(SELMODE==='room')netSend({t:'leave'});else showTitle(true)});
+$('sBack').addEventListener('click',()=>{sfx('tap');if(SELMODE==='room')netSend({t:'leave'});else{showTitle(true);if(SELMODE!=='train'||true){$('mmMain').hidden=true;$('mmSolo').hidden=false}}});
+$('sInv').addEventListener('click',()=>{const R=NET.room;if(!R)return;const url=location.origin+'/?room='+R.code;
+ if(navigator.share)navigator.share({title:'殺氣 對戰邀請',text:`來跟我打一場！房號 ${R.code}`,url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast('邀請連結已複製，貼給朋友就能直接加入')).catch(()=>toast('房號：'+R.code));else toast('房號：'+R.code)});
 addEventListener('keydown',e=>{if(G.mode!=='menu'||!$('how').hidden||!$('set').hidden)return;
  if(!$('title').hidden&&!$('title').classList.contains('open')&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();openTitle()}
  else if(!$('sel').hidden){if(e.code==='Enter'){e.preventDefault();$('start').click()}else if(e.code==='Escape')$('sBack').click()}});$('howX').addEventListener('click',()=>{$('how').hidden=true});
@@ -818,37 +967,91 @@ function preview(type){const c=mk(96,112),g=c.getContext('2d');CH[type].draw(g,f
  const o=document.createElement('canvas');o.width=96;o.height=112;o.getContext('2d').drawImage(c,0,0);return o}
 const ARTS={knight:KNIGHT_ART,assassin:ASSASSIN_ART};
 let SELMODE='train';
+const BO=[[1,'一局定勝負'],[3,'三戰兩勝'],[5,'五戰三勝']],EMO=['GG','好強！','再來一局！','哈哈哈','手下留情～','嚇到了吧','👍','😭'];
+function segs(el,opts,cur,on,dis){el.innerHTML='';el.hidden=false;for(const[v,l]of opts){const b=document.createElement('button');b.className='sg'+(v===cur?' on':'');b.textContent=l;b.disabled=!!dis;b.addEventListener('click',()=>{if(v===cur)return;sfx('tap');on(v)});el.appendChild(b)}}
+function buildEmos(el){el.innerHTML='';EMO.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();sendEmo(i)});el.appendChild(b)})}
+function sendEmo(i){netSend({t:'emo',i});$('emoBar').hidden=true}
 function buildMenu(){
  const R=SELMODE==='room'?NET.room:null,meP=R&&R.players[R.you],opP=R&&R.players[1-R.you];
- $('selT').textContent=R?`房號 ${R.code}`:'選擇角色';
+ $('selT').textContent=R?`房號 ${R.code}${R.ranked?'・積分賽':''}`:{train:'訓練模式',survival:'生存挑戰',trial:'格擋特訓'}[SELMODE]||'選擇角色';
  for(const[side,S]of[['me','Me'],['op','Op']]){
-  const P=R?(side==='me'?meP:opP):null,t=R?(P&&P.ch):sel[side],art=$('art'+S),img=$('a'+S);let wt=art.querySelector('.wait');
+  const P=R?(side==='me'?meP:opP):null,t=R?(P&&P.ch):(SELMODE==='survival'&&side==='op'?null:sel[side]),art=$('art'+S),img=$('a'+S);let wt=art.querySelector('.wait');
   art.classList.toggle('empty',!t);
   if(!t){art.style.background='rgba(255,255,255,.05)';if(!wt){wt=document.createElement('div');wt.className='wait';art.appendChild(wt)}
-   wt.innerHTML=`等待對手加入…<b>${R?R.code:''}</b><small>把這個房號告訴朋友</small>`;$('s'+S).innerHTML='';$('p'+S).innerHTML='';img.dataset.t='';continue}
+   wt.innerHTML=R?`等待對手加入…<b>${R.code}</b><small>按右上角「邀請」把連結傳給朋友</small>`:`？？？<small>每一關隨機出現</small>`;$('s'+S).innerHTML='';$('p'+S).innerHTML='';img.dataset.t='';continue}
   if(wt)wt.remove();const C=CH[t];
   if(img.dataset.t!==t){img.dataset.t=t;img.src=ARTS[t];img.style.animation='none';void img.offsetWidth;img.style.animation=''}
-  art.style.background=C.bg;$('n'+S).textContent=C.name;$('r'+S).textContent=P?`${P.nick}${P.ready?' ✓ 已準備':''}`:C.role;
+  art.style.background=C.bg;$('n'+S).textContent=C.name;
+  $('r'+S).textContent=P?`${P.nick}・${tier(P.rating||1000).n} ${P.rating||1000}${P.ready?'・✓ 已準備':''}`:C.role;
   const st=$('s'+S);st.innerHTML='';for(const k in C.stats){const r=document.createElement('div');r.className='st';r.innerHTML=`<span>${k}</span><i style="--v:${Math.round(C.stats[k]*100)}%"></i>`;st.appendChild(r)}
   const pk=$('p'+S);pk.innerHTML='';if(R&&side==='op')continue;
   for(const k of Object.keys(CH)){const b=document.createElement('button');b.className='pk'+(k===t?' on':'');b.setAttribute('aria-label',CH[k].name);b.appendChild(preview(k));
    b.addEventListener('click',()=>{if(t===k)return;sfx('tap');sel[side]=k;if(R){netSend({t:'pick',ch:k})}else{buildMenu();if(G.mode==='menu')setup('menu')}});pk.appendChild(b)}}
- $('segD').hidden=!!R;
- if(R){const st=!opP?'等待對手加入房間…':meP.ready&&opP.ready?'雙方都準備好了，開戰！':meP.ready?'你已準備，等待對手…':opP.ready?'對手已準備，按「準備」就開戰':'選好角色後按「準備」';
-  $('dDesc').textContent=st;const b=$('start');b.textContent=meP.ready?'取消':'準備';b.classList.toggle('rdy',!meP.ready&&!!opP)}
- else{const D=DIFF[sel.dif];$('dDesc').textContent=`格擋率 ${Math.round(D.parry*100)}%｜${D.desc}`;const b=$('start');b.textContent='開戰';b.classList.remove('rdy');
-  const sg=$('segD');sg.innerHTML='';for(const k of Object.keys(DIFF)){const b=document.createElement('button');b.className='sg'+(sel.dif===k?' on':'');b.textContent=DIFF[k].name;b.addEventListener('click',()=>{sel.dif=k;sfx('tap');buildMenu()});sg.appendChild(b)}}}
+ const b=$('start');
+ if(R){const host=R.you===0,cfg=R.cfg||{bestOf:3,timeLimit:99};
+  segs($('segD'),BO,cfg.bestOf,v=>netSend({t:'cfg',cfg:Object.assign({},cfg,{bestOf:v})}),!host||R.ranked);
+  segs($('segR'),[[60,'每局 60 秒'],[99,'每局 99 秒'],[0,'不限時']],cfg.timeLimit,v=>netSend({t:'cfg',cfg:Object.assign({},cfg,{timeLimit:v})}),!host||R.ranked);
+  const st=!opP?'等待對手加入房間…':meP.ready&&opP.ready?'雙方都準備好了，開戰！':meP.ready?'你已準備，等待對手…':opP.ready?'對手已準備，按「準備」就開戰':'選好角色後按「準備」';
+  $('dDesc').textContent=(host?'':'規則由房主決定・')+st;b.textContent=meP.ready?'取消':'準備';b.classList.toggle('rdy',!meP.ready&&!!opP);
+  const er=$('emoRow');if(!er.childElementCount)buildEmos(er);er.hidden=!opP;$('sInv').hidden=false}
+ else{$('emoRow').hidden=true;$('sInv').hidden=true;b.textContent='開戰';b.classList.remove('rdy');
+  if(SELMODE==='train'){segs($('segD'),Object.keys(DIFF).map(k=>[k,DIFF[k].name]),sel.dif,v=>{sel.dif=v;buildMenu()});segs($('segR'),BO,sel.bo||1,v=>{sel.bo=v;buildMenu()});const D=DIFF[sel.dif];$('dDesc').textContent=`格擋率 ${Math.round(D.parry*100)}%｜${D.desc}`}
+  else{$('segD').hidden=true;$('segR').hidden=true;
+   $('dDesc').textContent=SELMODE==='survival'?`連續挑戰越來越強的對手，生命帶到下一關（每關回復 30%）。最佳：${bestOf('best_survival')} 關`:`對手會一直出招：擋下 1 分、完美格擋 2 分，被打中 3 次結束。最佳：${bestOf('best_trial')} 分`}}}
+
+/* ---------- tiers, leaderboard, profile ---------- */
+const TIERS=[[0,'青銅','#e0a070'],[900,'白銀','#d6dde9'],[1050,'黃金','#ffd23e'],[1200,'白金','#7fe0d0'],[1350,'鑽石','#8fb8ff'],[1500,'宗師','#ff6a8a']];
+function tier(r){let t=TIERS[0];for(const x of TIERS)if(r>=x[0])t=x;return{n:t[1],c:t[2]}}
+function refreshChip(){const c=$('chip');if(!c)return;if(typeof PROFILE!=='undefined'&&PROFILE){const T=tier(PROFILE.rating||1000);c.style.setProperty('--tc',T.c);c.innerHTML='<i></i><span></span>';c.querySelector('i').textContent=`${T.n} ${PROFILE.rating||1000}`;c.querySelector('span').textContent=PROFILE.nickname;c.hidden=false}
+ else if(typeof SB!=='undefined'&&SB){c.style.setProperty('--tc','#ffd23e');c.innerHTML='<i>未登入</i><span>登入 / 註冊</span>';c.hidden=false}else c.hidden=true}
+async function loadProfile(){if(!SB||!SESSION)return null;const{data}=await SB.from('profiles').select('*').eq('id',SESSION.user.id).maybeSingle();PROFILE=data||null;return PROFILE}
+function goProfile(){if(!SB){toast('要在遊戲網站上才能用');return}if(!SESSION){AFTER='prof';authMode(false);screen('auth');return}if(!PROFILE){AFTER='prof';afterLogin();return}showProfile()}
+async function showProfile(){screen('prof');const uid=SESSION.user.id,ul=$('pMatches');ul.innerHTML='<li class="muted">載入中…</li>';
+ await loadProfile();const P=PROFILE||{nickname:'?',rating:1000,wins:0,losses:0,best_survival:0,best_trial:0},T=tier(P.rating);
+ $('pNick').textContent=P.nickname;$('pTier').textContent=T.n;$('pTier').style.background=T.c;$('pRate').textContent=`積分 ${P.rating}・下一段位 ${(TIERS.find(x=>x[0]>P.rating)||[null])[0]??'—'}`;
+ const tot=P.wins+P.losses,box=$('pStats');box.innerHTML='';
+ for(const[l,v]of[['勝場',P.wins],['敗場',P.losses],['勝率',tot?Math.round(P.wins/tot*100)+'%':'—'],['積分',P.rating],['生存最佳',Math.max(P.best_survival||0,bestOf('best_survival'))+' 關'],['特訓最佳',Math.max(P.best_trial||0,bestOf('best_trial'))+' 分']]){const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(b,l);box.appendChild(d)}
+ const{data:ms,error}=await SB.from('matches').select('winner,loser,winner_char,loser_char,winner_delta,rounds,created_at').or(`winner.eq.${uid},loser.eq.${uid}`).order('created_at',{ascending:false}).limit(12);
+ ul.innerHTML='';if(error||!ms||!ms.length){ul.innerHTML='<li class="muted">還沒有連線對戰紀錄，去「連線對戰」打一場吧</li>';return}
+ const ids=[...new Set(ms.map(m=>m.winner===uid?m.loser:m.winner).filter(Boolean))],{data:ps}=ids.length?await SB.from('profiles').select('id,nickname').in('id',ids):{data:[]},nm=Object.fromEntries((ps||[]).map(p=>[p.id,p.nickname]));
+ for(const m of ms){const win=m.winner===uid,op=win?m.loser:m.winner,mine=win?m.winner_char:m.loser_char,li=document.createElement('li'),d=new Date(m.created_at);li.className=win?'w':'l';
+  const sc=m.rounds?(win?m.rounds:m.rounds.split(':').reverse().join(':')):'';
+  li.innerHTML=`<span class="res">${win?'勝':'敗'}</span><span class="who"></span><span class="sc">${sc}</span><span class="dl">${m.winner_delta!=null?(win?'+':'−')+Math.abs(m.winner_delta):''}</span><span class="dt">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span>`;
+  li.querySelector('.who').textContent=`${CH[mine]?CH[mine].name:''} vs ${nm[op]||'（已刪除）'}`;ul.appendChild(li)}}
+$('pBack').addEventListener('click',()=>{sfx('tap');showTitle(true)});
+$('pRen').addEventListener('click',async()=>{const n=(prompt('新的暱稱（1～16 個字）',PROFILE?PROFILE.nickname:'')||'').trim();if(!n)return;if(n.length>16){toast('暱稱最多 16 個字');return}
+ const{error}=await SB.from('profiles').update({nickname:n}).eq('id',SESSION.user.id);if(error){toast('改名失敗：'+error.message);return}
+ PROFILE.nickname=n;NET.nick=n;netSend({t:'nick',nick:n});$('pNick').textContent=n;refreshChip();toast('暱稱已更新')});
+$('pOut').addEventListener('click',()=>doLogout());
+const BTABS=[['rating','積分',r=>`${r.rating}`],['wins','勝場',r=>`${r.wins} 勝`],['best_survival','生存挑戰',r=>`${r.best_survival} 關`],['best_trial','格擋特訓',r=>`${r.best_trial} 分`]];
+let BTAB='rating';
+function showBoard(){screen('board');drawTabs();loadBoard()}
+function drawTabs(){segs($('bTabs'),BTABS.map(x=>[x[0],x[1]]),BTAB,k=>{BTAB=k;drawTabs();loadBoard()})}
+async function loadBoard(){const ul=$('bList'),col=BTAB;ul.innerHTML='<li class="muted">載入中…</li>';$('bMe').textContent='';
+ if(!SB){ul.innerHTML='<li class="muted">排行榜要在遊戲網站上才能看</li>';return}
+ let q=SB.from('profiles').select('id,nickname,rating,wins,losses,best_survival,best_trial').order(col,{ascending:false}).order('updated_at',{ascending:true}).limit(50);
+ q=col==='rating'||col==='wins'?q.or('wins.gt.0,losses.gt.0'):q.gt(col,0);
+ const{data,error}=await q;if(BTAB!==col)return;
+ if(error){ul.innerHTML='';const li=document.createElement('li');li.className='muted';li.textContent='讀取失敗：'+error.message;ul.appendChild(li);return}
+ ul.innerHTML='';if(!data.length){ul.innerHTML='<li class="muted">還沒有人上榜，快去搶第一！</li>';return}
+ const T=BTABS.find(x=>x[0]===col),me=SESSION&&SESSION.user.id;
+ data.forEach((r,i)=>{const li=document.createElement('li'),tr=tier(r.rating);li.className=(i<3?'top'+(i+1):'')+(r.id===me?' me':'');
+  li.innerHTML=`<span class="rk">${i+1}</span><span class="nm2"></span><span class="tb" style="background:${tr.c}">${tr.n}</span><span class="vl"></span>`;li.querySelector('.nm2').textContent=r.nickname;li.querySelector('.vl').textContent=T[2](r);ul.appendChild(li)});
+ if(me&&PROFILE){const k=data.findIndex(r=>r.id===me);if(k>=0)$('bMe').textContent=`你目前排第 ${k+1} 名`;
+  else if(col==='rating'&&PROFILE.wins+PROFILE.losses>0){const{count}=await SB.from('profiles').select('id',{count:'exact',head:true}).gt('rating',PROFILE.rating);$('bMe').textContent=`你目前排第 ${(count||0)+1} 名（積分 ${PROFILE.rating}）`}}}
+$('bBack').addEventListener('click',()=>{sfx('tap');showTitle(true)});
 
 /* ---------- online: login, lobby, rooms, synced fight ---------- */
-const CFG=window.SAQI_CFG||null;let SB=null,SESSION=null,PROFILE=null,AUTH_UP=false;
+const CFG=window.SAQI_CFG||null;let SB=null,SESSION=null,PROFILE=null,AUTH_UP=false,AFTER=null;
+let PENDING_ROOM=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4)||null;
 try{if(CFG&&CFG.url&&window.supabase)SB=window.supabase.createClient(CFG.url,CFG.anon)}catch(e){}
 const NET={ws:null,hi:false,room:null,L:.04,lastIn:'',inT:0,nick:'',wins:null,losses:null,nicks:['','']};
 function toast(m,ms=2800){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),ms)}
-function screen(id){document.body.classList.add('inmenu');for(const s of['title','sel','auth','nickS','lobby'])$(s).hidden=s!==id}
+function screen(id){document.body.classList.add('inmenu');for(const s of['title','sel','auth','nickS','lobby','board','prof'])$(s).hidden=s!==id}
 async function goOnline(){
  if(!CFG){toast('連線對戰要在遊戲網站上才能玩');return}
  if(!SB){if(CFG.guest){NET.nick=NET.nick||('訪客'+Math.floor(100+Math.random()*900));return netConnect()}toast('登入服務載入失敗，請重新整理');return}
- if(NET.hi){showLobby();return}
+ AFTER=null;if(NET.hi){showLobby();return}
  const{data}=await SB.auth.getSession();SESSION=data.session;
  if(!SESSION){authMode(false);screen('auth');return}
  afterLogin()}
@@ -856,13 +1059,14 @@ async function afterLogin(){
  const{data,error}=await SB.from('profiles').select('nickname,wins,losses').eq('id',SESSION.user.id).maybeSingle();
  if(error){toast('讀取玩家資料失敗：'+error.message);return}
  if(!data){$('nkIn').value='';$('nkMsg').textContent='';screen('nickS');return}
- PROFILE=data;netConnect()}
+ PROFILE=data;proceedAfterAuth()}
+function proceedAfterAuth(){refreshChip();const a=AFTER;AFTER=null;if(a==='prof')showProfile();else netConnect()}
 const U2E=u=>'u'+[...new TextEncoder().encode(u.trim().toLowerCase())].map(x=>x.toString(16).padStart(2,'0')).join('')+'@player.saqi.local';
 function badUser(u){u=u.trim();const b=new TextEncoder().encode(u).length;if(u.length<2)return'帳號至少 2 個字';if(b>31||u.length>16)return'帳號太長了（最多 10 個中文字或 16 個英數字）';if(/\s|@/.test(u))return'帳號不能有空白或 @';return''}
 function authMode(up){AUTH_UP=up;$('aSub').textContent=up?'帳號就是你的名字，忘記密碼無法找回，請記好':'登入後就能開房間和朋友對戰';$('aT').textContent=up?'註冊':'登入';$('aGo').textContent=up?'建立帳號':'登入';$('aSw').textContent=up?'已經有帳號？登入':'還沒有帳號？註冊';$('aPw').autocomplete=up?'new-password':'current-password';$('aMsg').textContent='';$('aMsg').className='msg'}
 const ERRZH=m=>/Invalid login/i.test(m)?'帳號或密碼錯誤':/not confirmed/i.test(m)?'請先到信箱點確認連結，再回來登入':/already registered|already been registered|exists/i.test(m)?'這個帳號已經有人用了，換一個吧（如果是你的，請直接登入）':/at least 6|Password should/i.test(m)?'密碼至少要 6 個字':/rate limit|too many/i.test(m)?'嘗試太多次了，請稍後再試':/valid email|invalid format|Unable to validate email/i.test(m)?'Email 格式不正確':m;
 $('aSw').addEventListener('click',()=>authMode(!AUTH_UP));
-$('aBack').addEventListener('click',()=>showTitle(true));
+$('aBack').addEventListener('click',()=>{AFTER=null;showTitle(true)});
 $('aGo').addEventListener('click',async()=>{const user=$('aEmail').value.trim(),password=$('aPw').value,msg=$('aMsg');
  if(!user||!password){msg.className='msg';msg.textContent='請輸入帳號和密碼';return}
  const bu=badUser(user);if(bu){msg.className='msg';msg.textContent=bu;return}
@@ -880,15 +1084,18 @@ $('aGo').addEventListener('click',async()=>{const user=$('aEmail').value.trim(),
 $('aPw').addEventListener('keydown',e=>{if(e.key==='Enter')$('aGo').click()});
 $('nkGo').addEventListener('click',async()=>{const n=$('nkIn').value.trim();if(!n||n.length>16){$('nkMsg').textContent='暱稱要 1～16 個字';return}
  $('nkGo').disabled=true;const{error}=await SB.from('profiles').insert({id:SESSION.user.id,nickname:n});$('nkGo').disabled=false;
- if(error){$('nkMsg').textContent='儲存失敗：'+error.message;return}PROFILE={nickname:n,wins:0,losses:0};netConnect()});
+ if(error){$('nkMsg').textContent='儲存失敗：'+error.message;return}PROFILE={nickname:n,wins:0,losses:0,rating:1000,best_survival:0,best_trial:0};proceedAfterAuth()});
 $('nkIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nkGo').click()});
-$('lOut').addEventListener('click',async()=>{const ws=NET.ws;NET.ws=null;NET.hi=false;try{ws&&ws.close()}catch(e){}if(SB)await SB.auth.signOut();SESSION=null;PROFILE=null;showTitle(true);toast('已登出')});
+async function doLogout(){const ws=NET.ws;NET.ws=null;NET.hi=false;NET.queued=false;try{ws&&ws.close()}catch(e){}if(SB)await SB.auth.signOut();SESSION=null;PROFILE=null;showTitle(true);toast('已登出')}
+$('lOut').addEventListener('click',()=>doLogout());
 $('lBack').addEventListener('click',()=>showTitle(true));
-$('lCreate').addEventListener('click',()=>{sfx('tap');netSend({t:'create',ch:sel.me})});
+$('lCreate').addEventListener('click',()=>{sfx('tap');if(NET.queued)netSend({t:'unqueue'});netSend({t:'create',ch:sel.me,cfg:{bestOf:3,timeLimit:99}})});
+$('lQuick').addEventListener('click',()=>{sfx('tap');if(NET.queued){netSend({t:'unqueue'});return}netSend({t:'quick',ch:sel.me})});
+function quickBtn(){const b=$('lQuick');b.textContent=NET.queued?'配對中…（再按一次取消）':'⚡ 快速配對';b.classList.toggle('wait',!!NET.queued)}
 $('lJoin').addEventListener('click',()=>{const c=$('lCode').value.trim();if(!/^\d{4}$/.test(c)){$('lMsg').textContent='房號是 4 位數字';return}$('lMsg').textContent='';sfx('tap');netSend({t:'join',code:c,ch:sel.me})});
 $('lCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('lJoin').click()});
-function showLobby(){screen('lobby');SELMODE='train';const p=PROFILE||{nickname:NET.nick,wins:0,losses:0};
- $('lHi').textContent=`你好，${NET.nick||p.nickname}`;$('lRec').textContent=`戰績 ${NET.wins??p.wins} 勝 ${NET.losses??p.losses} 敗`;$('lMsg').textContent='';$('lOut').hidden=!SB}
+function showLobby(){screen('lobby');SELMODE='train';const p=PROFILE||{nickname:NET.nick,wins:0,losses:0,rating:1000},r=NET.rating??p.rating??1000,T=tier(r);
+ $('lHi').textContent=`你好，${NET.nick||p.nickname}`;$('lRec').textContent=`${T.n} ${r} 分・${NET.wins??p.wins} 勝 ${NET.losses??p.losses} 敗${NET.online?`・線上 ${NET.online} 人`:''}`;$('lMsg').textContent='';$('lOut').hidden=!SB;quickBtn()}
 function netSend(m){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))}
 function netConnect(){
  if(NET.ws&&NET.ws.readyState<=1){if(NET.hi)showLobby();return}
@@ -902,9 +1109,14 @@ function netConnect(){
   else toast('連不上伺服器，請稍後再試')}}
 function netMsg(m){switch(m.t){
  case'ping':netSend({t:'pong',ts:m.ts});if(m.rtt!=null)NET.L=Math.min(.12,m.rtt/2);break;
- case'hi':NET.hi=true;NET.nick=m.nick;NET.wins=m.wins;NET.losses=m.losses;toast('已連線',1200);showLobby();break;
+ case'hi':NET.hi=true;NET.nick=m.nick;NET.wins=m.wins;NET.losses=m.losses;NET.rating=m.rating;NET.online=m.online;NET.queued=false;if(PROFILE){PROFILE.rating=m.rating;refreshChip()}toast('已連線',1200);showLobby();
+  if(PENDING_ROOM){netSend({t:'join',code:PENDING_ROOM,ch:sel.me});PENDING_ROOM=null;try{history.replaceState(null,'',location.pathname)}catch(e){}}break;
+ case'queue':NET.queued=true;quickBtn();toast('配對中…找到對手就會自動開戰',3000);break;
+ case'unqueued':NET.queued=false;quickBtn();break;
+ case'emo':{const txt=EMO[m.i]||'';if(G.online&&G.mode==='fight'&&WD)G.bubbles.push({i:m.from,txt,life:2.4});else{const P=NET.room&&NET.room.players[m.from];toast(`${P?P.nick:'對手'}：${txt}`,2000)}break}
+ case'rating':{NET.rating=m.rating;if(PROFILE){PROFILE.rating=m.rating;refreshChip()}const T=tier(m.rating);if(!$('res').hidden)$('rtip').textContent=`積分 ${m.delta>0?'+':''}${m.delta}　→　${m.rating}（${T.n}）`;break}
  case'err':if(m.code==='auth'){SESSION=null;NET.hi=false;toast(m.msg);authMode(false);screen('auth')}else{toast(m.msg);if(!$('lobby').hidden)$('lMsg').textContent=m.msg}break;
- case'room':{const first=!NET.room;NET.room=m;const mine=m.players[m.you];if(mine)sel.me=mine.ch;
+ case'room':{const first=!NET.room;NET.room=m;if(NET.queued){NET.queued=false;quickBtn()}const mine=m.players[m.you];if(mine)sel.me=mine.ch;
   if(G.online&&G.mode==='fight')break;if(G.online&&!$('res').hidden)break;
   SELMODE='room';if($('sel').hidden)showSel();else buildMenu();if(first)sfx('ready');break}
  case'start':netStart(m);break;
@@ -915,15 +1127,15 @@ function netMsg(m){switch(m.t){
 function netReady(){const R=NET.room;if(!R)return;sfx('tap');netSend({t:'ready',v:!R.players[R.you].ready})}
 function netStart(m){document.body.classList.remove('inmenu');const a=ac();if(a&&a.state==='suspended')a.resume();
  for(const g of G.ghosts)GPOOL.push(g.c);
- WD=SIM.newWorld(onEv);WD.online=true;SIM.setupDuel(WD,m.chars[0],m.chars[1]);ME=m.you;for(const f of WD.f)decorate(f,f.i===ME);WD.intro=1.8;
- Object.assign(G,{p1:WD.f[ME],p2:WD.f[1-ME],parts:[],texts:[],fx:[],ghosts:[],shake:0,cutin:null,over:0,intro:1.8,paused:false,zk:0,fl:0,staW:0,mode:'fight',cmb:{n:0,t:0},stats:WD.stats[ME],online:true,t0:performance.now(),fresh:true});
- NET.nicks=m.nicks;NET.lastIn='';pend.length=0;
- for(const id of['title','sel','how','set','res','pause','auth','nickS','lobby'])$(id).hidden=true;$('hud').hidden=false;$('ctl').classList.remove('off');
+ WD=SIM.newWorld(onEv,m.cfg);WD.online=true;SIM.setupDuel(WD,m.chars[0],m.chars[1]);ME=m.you;for(const f of WD.f)decorate(f,f.i===ME);WD.intro=1.8;
+ Object.assign(G,{p1:WD.f[ME],p2:WD.f[1-ME],parts:[],texts:[],fx:[],ghosts:[],shake:0,cutin:null,over:0,intro:1.8,paused:false,zk:0,fl:0,staW:0,mode:'fight',cmb:{n:0,t:0},stats:WD.stats[ME],online:true,t0:performance.now(),fresh:true,bubbles:[],banner:null,pending:null,solo:null});
+ NET.nicks=m.nicks;NET.ratings=m.ratings||[1000,1000];NET.lastIn='';pend.length=0;
+ for(const id of HIDE_ALL)$(id).hidden=true;$('hud').hidden=false;$('ctl').classList.remove('off');$('bEmo').hidden=false;$('emoBar').hidden=true;if(!$('emoBar').childElementCount)buildEmos($('emoBar'));
  $('n1').textContent=m.nicks[ME];$('n2').textContent=m.nicks[1-ME];$('dif').textContent=CH[m.chars[1-ME]].name;$('tag').textContent='連線對戰'+(NET.room?' · 房號 '+NET.room.code:'');$('skN').textContent=CH[m.chars[ME]].s.name;
  sfx('ready');bgmStart()}
 function netSnap(m){
  for(const[t,d]of m.ev){if(t==='stat')WD.stats[d.i][d.k]+=d.v;else onEv(t,d)}
- const w=m.w;WD.hitstop=w.h;WD.intro=w.n;WD.over=w.o;WD.ts=w.ts;WD.cutin=w.c?{i:w.c[0],t:w.c[1],dur:1.3}:null;
+ const w=m.w;WD.hitstop=w.h;WD.intro=w.n;WD.over=w.o;WD.ts=w.ts;if(w.r){WD.round=w.r[0];WD.wins=[w.r[1],w.r[2]];WD.timeLeft=w.r[3];WD.bestOf=w.r[4];WD.need=Math.ceil(w.r[4]/2);WD.timeLimit=w.r[5];WD.timeup=!!w.r[6];WD.winner=w.r[7]}WD.cutin=w.c?{i:w.c[0],t:w.c[1],dur:1.3}:null;
  for(let i=0;i<2;i++){const f=WD.f[i];SIM.unpackF(f,w.f[i]);if(G.fresh||Math.hypot(f.sx-f.x,f.sz-f.z)>2.2){f.x=f.sx;f.z=f.sz}
   if(i!==ME&&f.act&&f.act.phase==='wind')f.act.t+=NET.L}
  G.fresh=false;syncG()}
@@ -940,8 +1152,8 @@ function netInput(f,mx,mz){const key=mx.toFixed(2)+','+mz.toFixed(2),now=perform
 function netEnd(m){G.mode='over';$('ctl').classList.add('off');$('pause').hidden=true;bgmStop();
  const win=m.winner===ME,s=(m.stats&&m.stats[ME])||G.stats,hr=G.p1.hp/G.p1.C.hp,sec=Math.round((performance.now()-G.t0)/1000);
  $('rg').textContent=win?(hr>=.6?'S':hr>=.3?'A':'B'):'';$('rt').textContent=win?'勝利！':'敗北';$('rt').style.color=win?'#e7a21f':'#5a4790';
- $('rsub').textContent=`對手：${NET.nicks[1-ME]}（${CH[G.p2.type].name}）｜${sec} 秒`+(m.why==='left'?'｜對手中途離開':'');
- fillStats(s);$('rtip').textContent='';$('again').textContent='再來一局';$('toM').textContent='離開房間';$('res').hidden=false;
+ const wn=m.wins||[0,0];$('rsub').textContent=`對手：${NET.nicks[1-ME]}（${CH[G.p2.type].name}）｜${wn[ME]} : ${wn[1-ME]}｜${sec} 秒`+(m.why==='left'?'｜對手中途離開':'');
+ fillStats(s);$('rtip').textContent=SESSION?'積分計算中…':'';$('again').textContent='再來一局';$('toM').textContent='離開房間';$('res').hidden=false;
  if(NET.wins!=null){if(win)NET.wins++;else NET.losses++}}
 function backToMenuScene(){G.online=false;setup('menu');$('res').hidden=true;$('pause').hidden=true;$('hud').hidden=true;$('ctl').classList.add('off');pend.length=0;joy.on=false;$('jb').style.display='none';bgmStop()}
 function netRematch(){backToMenuScene();SELMODE='room';showSel();const R=NET.room;if(R&&!R.players[R.you].ready)netSend({t:'ready',v:true})}
@@ -957,6 +1169,8 @@ for(let k=0;k<46;k++){const a=srnd()*6.283,r=10.7+srnd()*3.6;PROPS.push({x:Math.
 for(let k=0;k<44;k++){const a=srnd()*6.283,r=10.6+srnd()*9;PROPS.push({x:Math.sin(a)*r,z:Math.cos(a)*r,img:tufts[k&1],h:.26})}
 for(let i=0;i<44;i++){const a=srnd()*6.283,r=11.5+srnd()*15,R=.8+srnd()*1.9,cx=Math.sin(a)*r,cz=Math.cos(a)*r,pts=[];for(let k=0;k<8;k++){const t=k/8*6.283,j=.8+srnd()*.35;pts.push([cx+Math.sin(t)*R*j,cz+Math.cos(t)*R*j])}GRASS.push({p:pts,c:srnd()<.5?'#8fd263':'#a8e07a'})}
 syncOpts();buildMenu();setup('menu');requestAnimationFrame(frame);
+if(SB)SB.auth.getSession().then(({data})=>{SESSION=data.session;if(SESSION)return loadProfile()}).then(()=>refreshChip()).catch(()=>refreshChip());else refreshChip();
+if(PENDING_ROOM)$('tap').textContent=`受邀加入房間 ${PENDING_ROOM}・點擊畫面開始`;
 window.__G=G;window.__api={startFight,sel,push:k=>pend.push(k),tick,render,pauseGame,resumeGame};
 }
 </script>

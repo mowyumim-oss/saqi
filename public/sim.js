@@ -30,9 +30,19 @@ const BUFT = {atk:.2, skill:.15, ult:.15, dodge:.15};
 
 /* ---------- world ---------- */
 function newStats() { return {parry:0, perfect:0, feint:0, dodge:0, taken:0, hit:0, maxc:0, combo:0} }
-function newWorld(emit) {
+/* opt: {bestOf: 1|3|5, timeLimit: seconds per round (0 = none)} */
+function newWorld(emit, opt) {
+  opt = opt || {};
+  const bestOf = [1, 3, 5].includes(opt.bestOf) ? opt.bestOf : 1, timeLimit = Math.max(0, +opt.timeLimit || 0);
   return {f:[null, null], hid:0, cutin:null, hitstop:0, intro:0, ts:1, over:0, simT:0, done:false, winner:-1,
+    bestOf, need:Math.ceil(bestOf / 2), wins:[0, 0], round:1, timeLimit, timeLeft:timeLimit, timeup:false,
     grace:[0, 0], online:false, stats:[newStats(), newStats()], emit:emit || (() => {})};
+}
+function resetF(f) {
+  const C = f.C;
+  Object.assign(f, {x:0, z:f.i ? 2.6 : -2.6, y:0, hp:C.hp, post:0, sta:C.sta, state:'idle', st:0, stDur:0, act:null, combo:-1, comboT:0, buf:null, parry:null,
+    iframe:0, flash:0, staDelay:0, postDelay:0, vx:0, vz:0, kx:0, kz:0, sq:0, moving:false, inq:[], ib:{}});
+  f.cd = {atk:0, skill:0, dodge:0, feint:0}; f.dv = {x:0, z:0}; f.input.mx = f.input.mz = 0;
 }
 function mkF(W, i, type, x, z) {
   const C = CH[type];
@@ -160,7 +170,7 @@ function checkBreak(f) {
   }
 }
 function ko(o, f) {
-  const W = o.W; setState(o, 'ko'); o.act = null; o.parry = null; o.y = 0; W.ts = .25; W.over = 1.7; W.hitstop = .22; W.winner = f ? f.i : o.opp.i;
+  const W = o.W; setState(o, 'ko'); o.act = null; o.parry = null; o.y = 0; W.ts = .25; W.over = 1.7; W.hitstop = .22; W.winner = f ? f.i : o.opp.i; W.timeup = false;
   em(o, 'shake', {v:12}); em(o, 'flash', {a:.5, c:'#ffffff'});
   burst(o, o.x, 1.1, o.z, '#ffffff', 26, 6, .07, 1, 5); fx(o, {t:'ring', x:o.x, y:1.1, z:o.z, r0:.2, r1:2.6, w:1.6, col:'#ffffff', life:.5, max:.5});
   em(o, 'sfx', {k:'ko'}); em(o, 'vib', {p:[60, 40, 120]}); em(o, 'ko', {i:o.i, winner:W.winner});
@@ -283,9 +293,26 @@ function step(W, dt) {
   if (W.cutin) { W.cutin.t += dt; if (W.cutin.t >= W.cutin.dur) W.cutin = null; for (const f of W.f) { f.inq.length = 0; f.ib = {} } return }
   if (W.hitstop > 0) { W.hitstop -= dt; return }
   if (W.intro > 0) { const was = W.intro; W.intro -= dt; if (was > .8 && W.intro <= .8) W.emit('gong', {}) }
-  if (W.over > 0) { W.over -= dt; if (W.over <= 0) { W.done = true; W.emit('end', {winner:W.winner}); return } }
+  if (W.over > 0) {
+    W.over -= dt;
+    if (W.over <= 0) {
+      W.wins[W.winner]++;
+      if (W.wins[W.winner] >= W.need) { W.done = true; W.emit('end', {winner:W.winner, wins:W.wins.slice()}); return }
+      W.round++; W.intro = 1.8; W.ts = 1; W.timeLeft = W.timeLimit; W.timeup = false; W.hitstop = 0; W.cutin = null; W.winner = -1;
+      for (const f of W.f) resetF(f);
+      W.emit('round', {n:W.round, wins:W.wins.slice()}); return;
+    }
+  }
   const sdt = dt * W.ts; W.simT += sdt;
-  const [a, b] = W.f, live = a.state !== 'ko' && b.state !== 'ko' && W.intro <= 0;
+  const [a, b] = W.f, live = a.state !== 'ko' && b.state !== 'ko' && W.intro <= 0 && W.over <= 0;
+  if (live && W.timeLimit > 0) {
+    W.timeLeft -= dt;
+    if (W.timeLeft <= 0) {
+      W.timeLeft = 0; const ra = a.hp / a.C.hp, rb = b.hp / b.C.hp;
+      W.winner = ra > rb + 1e-6 ? 0 : rb > ra + 1e-6 ? 1 : a.post / a.C.post < b.post / b.C.post ? 0 : b.post / b.C.post < a.post / a.C.post ? 1 : (Math.random() < .5 ? 0 : 1);
+      W.timeup = true; W.over = 1.7; W.ts = .4; W.emit('timeup', {winner:W.winner}); W.emit('sfx', {k:'gong'});
+    }
+  }
   for (const f of W.f) { if (live && f.ctrl) f.ctrl(f, sdt); else { f.inq.length = 0; f.ib = {}; f.input.mx = f.input.mz = 0 } }
   upd(a, sdt); upd(b, sdt); separate(a, b);
 }
@@ -298,7 +325,7 @@ function packF(f) {
     a ? [a.def.kind, a.hi, a.phase === 'wind' ? 0 : 1, r3(a.t), a.hid, a.def.ci || 0] : 0,
     r3(f.flash), r3(f.sq), f.moving ? 1 : 0, r3(f.walkT), r3(f.cd.atk), r3(f.cd.skill), r3(f.cd.feint), f.parry ? f.parry.hid : 0, f.combo];
 }
-function packW(W) { return {c:W.cutin ? [W.cutin.i, r3(W.cutin.t)] : 0, h:r3(W.hitstop), n:r3(W.intro), o:r3(W.over), ts:W.ts, f:[packF(W.f[0]), packF(W.f[1])]} }
+function packW(W) { return {c:W.cutin ? [W.cutin.i, r3(W.cutin.t)] : 0, h:r3(W.hitstop), n:r3(W.intro), o:r3(W.over), ts:W.ts, r:[W.round, W.wins[0], W.wins[1], Math.round(W.timeLeft * 10) / 10, W.bestOf, W.timeLimit, W.timeup ? 1 : 0, W.winner], f:[packF(W.f[0]), packF(W.f[1])]} }
 function defFor(C, kind, ci) { return kind === 'n' ? {hits:[C.n[ci]], rec:C.nRec, kind:'n', ci} : kind === 's' ? {hits:C.s.hits, rec:C.s.rec, kind:'s'} : {hits:C.u.hits, rec:C.u.rec, kind:'u'} }
 function unpackF(f, p) {
   [f.sx, f.sz, f.y, f.face, f.state, f.st, f.stDur, f.hp, f.post, f.sta, f.meter] = p;
@@ -309,5 +336,5 @@ function unpackF(f, p) {
   f.parry = p[19] ? {hid:p[19], prog:0} : null; f.combo = p[20];
 }
 
-return {PERF, CH, DIFF, BUFT, newWorld, setupDuel, mkF, cur, dist, canParry, doParry, doDodge, startAttack, doFeint, step, inputCtrl, mkBot, botCtrl, packW, unpackF, defFor};
+return {PERF, CH, DIFF, BUFT, newWorld, setupDuel, mkF, resetF, land, cur, dist, canParry, doParry, doDodge, startAttack, doFeint, step, inputCtrl, mkBot, botCtrl, packW, unpackF, defFor};
 });
