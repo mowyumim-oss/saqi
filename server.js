@@ -7,10 +7,11 @@ const { WebSocketServer } = require('ws');
 const SIM = require('./public/sim.js');
 
 const PORT = process.env.PORT || 3000;
-const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
-const SB_ANON = process.env.SUPABASE_ANON_KEY || '';
+/* the project URL and publishable key are public (they ship to every browser); only the secret key must stay in env */
+const SB_URL = (process.env.SUPABASE_URL || 'https://madkcbnydjsughraqqil.supabase.co').replace(/\/$/, '');
+const SB_ANON = process.env.SUPABASE_ANON_KEY || 'sb_publishable_9DFfDPxml-dR8blTJawleQ_9LlaYYhL';
 const SB_SERVICE = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const ALLOW_GUEST = process.env.ALLOW_GUEST === '1' || !SB_URL;
+const ALLOW_GUEST = process.env.ALLOW_GUEST === '1';
 const PUB = path.join(__dirname, 'public');
 const MIME = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css', '.png':'image/png', '.json':'application/json', '.ico':'image/x-icon', '.webmanifest':'application/manifest+json'};
 
