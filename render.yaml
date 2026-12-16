@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: saqi
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: SUPABASE_URL
+        value: https://madkcbnydjsughraqqil.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: sb_publishable_9DFfDPxml-dR8blTJawleQ_9LlaYYhL
+      - key: SUPABASE_SECRET_KEY
+        sync: false

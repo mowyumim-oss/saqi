@@ -1,0 +1,10 @@
+{
+  "name": "saqi",
+  "version": "0.5.0",
+  "private": true,
+  "description": "殺氣 — pixel-art pseudo-3D parry duel, online rooms",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
