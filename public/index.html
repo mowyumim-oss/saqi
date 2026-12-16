@@ -222,8 +222,8 @@ body.inmenu #stage{flex:none;width:max(100vw,calc(100dvh*16/9))}
 </style>
 <div id="auth" class="scr form" hidden><div class="fc">
  <button class="back" id="aBack">‹ 返回</button>
- <h2 id="aT">登入</h2><p class="sub">登入後就能開房間和朋友對戰</p>
- <label>Email<input id="aEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off"></label>
+ <h2 id="aT">登入</h2><p class="sub" id="aSub">登入後就能開房間和朋友對戰</p>
+ <label>帳號（2～10 個中文字，或 2～16 個英數字）<input id="aEmail" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16"></label>
  <label>密碼（至少 6 個字）<input id="aPw" type="password" autocomplete="current-password"></label>
  <p class="msg" id="aMsg"></p>
  <button class="fight wide" id="aGo">登入</button>
@@ -855,17 +855,24 @@ async function goOnline(){
 async function afterLogin(){
  const{data,error}=await SB.from('profiles').select('nickname,wins,losses').eq('id',SESSION.user.id).maybeSingle();
  if(error){toast('讀取玩家資料失敗：'+error.message);return}
- if(!data){$('nkIn').value=(SESSION.user.email||'').split('@')[0].slice(0,16);$('nkMsg').textContent='';screen('nickS');return}
+ if(!data){$('nkIn').value='';$('nkMsg').textContent='';screen('nickS');return}
  PROFILE=data;netConnect()}
-function authMode(up){AUTH_UP=up;$('aT').textContent=up?'註冊':'登入';$('aGo').textContent=up?'建立帳號':'登入';$('aSw').textContent=up?'已經有帳號？登入':'還沒有帳號？註冊';$('aPw').autocomplete=up?'new-password':'current-password';$('aMsg').textContent='';$('aMsg').className='msg'}
-const ERRZH=m=>/Invalid login/i.test(m)?'Email 或密碼錯誤':/not confirmed/i.test(m)?'請先到信箱點確認連結，再回來登入':/already registered/i.test(m)?'這個 Email 已經註冊過了，請直接登入':/at least 6|Password should/i.test(m)?'密碼至少要 6 個字':/rate limit|too many/i.test(m)?'嘗試太多次了，請稍後再試':/valid email|invalid format|Unable to validate email/i.test(m)?'Email 格式不正確':m;
+const U2E=u=>'u'+[...new TextEncoder().encode(u.trim().toLowerCase())].map(x=>x.toString(16).padStart(2,'0')).join('')+'@player.saqi.local';
+function badUser(u){u=u.trim();const b=new TextEncoder().encode(u).length;if(u.length<2)return'帳號至少 2 個字';if(b>31||u.length>16)return'帳號太長了（最多 10 個中文字或 16 個英數字）';if(/\s|@/.test(u))return'帳號不能有空白或 @';return''}
+function authMode(up){AUTH_UP=up;$('aSub').textContent=up?'帳號就是你的名字，忘記密碼無法找回，請記好':'登入後就能開房間和朋友對戰';$('aT').textContent=up?'註冊':'登入';$('aGo').textContent=up?'建立帳號':'登入';$('aSw').textContent=up?'已經有帳號？登入':'還沒有帳號？註冊';$('aPw').autocomplete=up?'new-password':'current-password';$('aMsg').textContent='';$('aMsg').className='msg'}
+const ERRZH=m=>/Invalid login/i.test(m)?'帳號或密碼錯誤':/not confirmed/i.test(m)?'請先到信箱點確認連結，再回來登入':/already registered|already been registered|exists/i.test(m)?'這個帳號已經有人用了，換一個吧（如果是你的，請直接登入）':/at least 6|Password should/i.test(m)?'密碼至少要 6 個字':/rate limit|too many/i.test(m)?'嘗試太多次了，請稍後再試':/valid email|invalid format|Unable to validate email/i.test(m)?'Email 格式不正確':m;
 $('aSw').addEventListener('click',()=>authMode(!AUTH_UP));
 $('aBack').addEventListener('click',()=>showTitle(true));
-$('aGo').addEventListener('click',async()=>{const email=$('aEmail').value.trim(),password=$('aPw').value,msg=$('aMsg');
- if(!email||!password){msg.className='msg';msg.textContent='請輸入 Email 和密碼';return}
+$('aGo').addEventListener('click',async()=>{const user=$('aEmail').value.trim(),password=$('aPw').value,msg=$('aMsg');
+ if(!user||!password){msg.className='msg';msg.textContent='請輸入帳號和密碼';return}
+ const bu=badUser(user);if(bu){msg.className='msg';msg.textContent=bu;return}
+ if(password.length<6){msg.className='msg';msg.textContent='密碼至少要 6 個字';return}
+ const email=U2E(user);
  $('aGo').disabled=true;msg.className='msg ok';msg.textContent='處理中…';
  try{if(AUTH_UP){const{data,error}=await SB.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});if(error)throw error;
-    if(!data.session){authMode(false);msg.className='msg ok';msg.textContent='確認信已寄出！到信箱點連結之後，回來這裡登入。';return}SESSION=data.session}
+    if(!data.session){authMode(false);msg.className='msg';msg.textContent='註冊完成，請直接登入';return}SESSION=data.session;
+    if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error('already registered');
+    const{error:pe}=await SB.from('profiles').insert({id:SESSION.user.id,nickname:user});if(pe&&!/duplicate/i.test(pe.message))console.warn(pe)}
   else{const{data,error}=await SB.auth.signInWithPassword({email,password});if(error)throw error;SESSION=data.session}
   $('aPw').value='';afterLogin()}
  catch(e){msg.className='msg';msg.textContent=ERRZH(e.message||String(e))}
