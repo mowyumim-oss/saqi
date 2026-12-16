@@ -18,7 +18,7 @@ const MIME = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charse
 /* ---------- http ---------- */
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/healthz') { res.writeHead(200, {'content-type':'text/plain'}); return res.end('ok') }
+  if (url.pathname === '/healthz') { res.writeHead(200, {'content-type':'text/plain'}); return res.end(`ok secret=${SECRET_OK} rooms=${rooms.size} players=${wss.clients.size}`) }
   if (url.pathname === '/config.js') {
     res.writeHead(200, {'content-type':'text/javascript; charset=utf-8', 'cache-control':'no-store'});
     return res.end(`window.SAQI_CFG=${JSON.stringify({url:SB_URL, anon:SB_ANON, guest:ALLOW_GUEST})};`);
@@ -204,4 +204,14 @@ wss.on('connection', ws => {
 setInterval(() => { for (const ws of wss.clients) { if (ws._dead) { ws.terminate(); continue } ws._dead = true; ws.ping() } }, 30000);
 wss.on('connection', ws => ws.on('pong', () => { ws._dead = false }));
 
-server.listen(PORT, () => console.log(`殺氣 server on :${PORT}  supabase=${SB_URL ? 'on' : 'off'} guest=${ALLOW_GUEST}`));
+/* startup self-check: is the secret key (needed to record results) accepted by Supabase? */
+let SECRET_OK = SB_SERVICE ? 'checking' : 'missing';
+async function checkSecret() {
+  if (!SB_SERVICE || !SB_URL) return;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/matches?select=id&limit=1`, {headers:Object.assign({apikey:SB_SERVICE}, SB_SERVICE.startsWith('eyJ') ? {authorization:`Bearer ${SB_SERVICE}`} : {})});
+    SECRET_OK = r.ok ? 'valid' : `invalid(${r.status})`;
+  } catch (e) { SECRET_OK = 'unreachable' }
+  console.log('secret key:', SECRET_OK);
+}
+server.listen(PORT, () => { console.log(`殺氣 server on :${PORT}  supabase=${SB_URL ? 'on' : 'off'} guest=${ALLOW_GUEST}`); checkSecret() });
